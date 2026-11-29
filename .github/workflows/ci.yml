@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Installer le projet
+        run: pip install -e ".[dev,dashboard]"
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Tests
+        run: pytest --cov=rmi --cov-report=term-missing
+
+      - name: Pipeline de bout en bout
+        run: |
+          rmi run --quick
+          test -f outputs/note_synthese.md
+          test -f outputs/note_synthese.html
+          test -d outputs/powerbi
+
+      - name: Verifier qu'aucun chiffre de la note n'est inexplique
+        run: |
+          python - <<'PY'
+          import json, sys
+          diagnostics = json.load(open("outputs/diagnostics.json"))
+          violations = diagnostics["brief_violations"]
+          if violations:
+              sys.exit(f"Nombres sans correspondance dans la note : {violations}")
+          print(f"OK - {diagnostics['brief_numbers_checked']} nombres verifies")
+          PY
