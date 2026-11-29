@@ -1,0 +1,106 @@
+# ---------------------------------------------------------------------------
+# Configuration du pipeline. Tout ce qui est reglable l'est ici : le code ne
+# contient aucune constante metier en dur.
+# ---------------------------------------------------------------------------
+
+paths:
+  materials: config/materials.yaml
+  portfolio: config/portfolio.yaml
+  cache_dir: data/cache
+  processed_dir: data/processed
+  output_dir: outputs
+
+ingestion:
+  # synthetic | csv | worldbank   (cf. docs/DATA.md)
+  source: synthetic
+  start: "2016-01"
+  end: "2026-10"
+  frequency: MS            # debut de mois : maille des indices publics et des cycles budgetaires
+  synthetic_seed: 1234
+  csv_path: data/raw/indices.csv
+  worldbank_url: "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx"
+
+analytics:
+  volatility:
+    windows: [3, 6, 12]       # en mois
+    ewma_lambda: 0.94         # convention RiskMetrics
+    regime_quantiles: [0.33, 0.66]
+  disruption:
+    # Segmentation PELT a noyau sur les log-rendements standardises : detecte
+    # les changements de distribution (moyenne ET volatilite), cf. le module
+    # analytics/disruption.py pour le choix du cout.
+    pelt_model: rbf
+    pelt_penalty: 1.2
+    min_segment_size: 6
+    cusum_threshold: 4.0
+    cusum_drift: 0.5
+    anomaly_z_threshold: 2.75
+  forecast:
+    horizon: 6                # mois
+    backtest_folds: 24        # origines de validation walk-forward
+    min_train_months: 48
+    # Part des origines reservee au CHOIX du modele par matiere ; le reste
+    # sert a mesurer ce que ce choix donne reellement (cf. forecast.py).
+    selection_fraction: 0.5
+    xgb_params:
+      n_estimators: 400
+      max_depth: 3
+      learning_rate: 0.05
+      subsample: 0.9
+      colsample_bytree: 0.9
+      reg_lambda: 1.5
+
+impact:
+  scenarios:
+    - id: base
+      label: "Base (prevision centrale)"
+      shocks: {}
+    - id: alu_squeeze
+      label: "Tension aluminium (+15%)"
+      shocks: { aluminium: 0.15 }
+    - id: energy_spike
+      label: "Choc energetique (electricite +40%, PP +12%, ABS +12%)"
+      shocks: { electricity: 0.40, polypropylene: 0.12, abs: 0.12 }
+    - id: metals_selloff
+      label: "Detente metaux (-10%)"
+      shocks: { aluminium: -0.10, copper: -0.10, nickel: -0.10, zinc: -0.10 }
+    - id: stainless_nickel_rally
+      label: "Rallye nickel / inox (+25% / +18%)"
+      shocks: { nickel: 0.25, stainless_steel: 0.18 }
+  monte_carlo:
+    n_simulations: 10000
+    seed: 7
+    quantiles: [0.10, 0.50, 0.90]
+
+carbon:
+  ets_price_eur_per_t: 78.0
+  # Facteurs CBAM : part de l'obligation effectivement due (montee en charge
+  # prevue par le reglement, cf. docs/DATA.md).
+  cbam_phase_in:
+    2026: 0.025
+    2027: 0.05
+    2028: 0.10
+    2029: 0.225
+    2030: 0.485
+    2031: 0.61
+    2032: 0.735
+    2033: 0.86
+    2034: 1.0
+  reference_year: 2027
+
+alerts:
+  # Une alerte est levee si AU MOINS une condition est remplie.
+  price_move_z: 2.0              # |z-score| du rendement mensuel
+  volatility_regime: high        # passage en regime de volatilite haute
+  budget_impact_eur: 3000000     # ecart annualise vs budget
+  require_disruption: true       # une rupture detectee declenche toujours une alerte
+  max_alerts_in_brief: 6
+
+briefing:
+  # none  -> note generee par gabarit deterministe (aucune cle requise)
+  # anthropic | openai -> redaction LLM a partir du MEME pack de faits
+  llm_provider: none
+  llm_model: ""
+  temperature: 0.2
+  audience: "Comite achats / direction generale"
+  language: fr

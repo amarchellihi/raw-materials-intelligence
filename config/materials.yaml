@@ -1,0 +1,268 @@
+# ---------------------------------------------------------------------------
+# Referentiel matieres premieres.
+#
+# Un panier representatif du petit equipement domestique et des articles
+# culinaires : aluminium et acier inoxydable (corps de produit, ustensiles),
+# cuivre (moteurs, resistances), polymeres techniques (carters, cuves),
+# zinc et verre (composants), energie (procede).
+#
+# Les facteurs d'emission sont des ORDRES DE GRANDEUR issus de la litterature
+# publique (cf. docs/DATA.md). Ils sont parametres ici precisement pour etre
+# remplaces par les facteurs valides de l'entreprise sans toucher au code.
+# ---------------------------------------------------------------------------
+
+meta:
+  version: "2026.11"
+  currency: EUR
+  emission_scope: "cradle-to-gate (A1-A3), indicatif"
+  # Origines NON soumises au CBAM : etats membres de l'UE et pays tiers
+  # participant au SEQE-UE (Norvege, Islande, Liechtenstein). Leur production
+  # supporte deja le prix du carbone europeen, le mecanisme d'ajustement ne
+  # s'y applique donc pas. Omettre cette exemption gonfle artificiellement
+  # l'exposition CBAM, et d'autant plus que le sourcing est europeen.
+  cbam_exempt_origins: [FR, DE, IT, ES, PL, NL, BE, AT, SE, FI, DK, PT, CZ, SK, HU, RO, BG, GR, IE, HR, SI, EE, LV, LT, LU, CY, MT, PL, NO, IS, LI]
+
+materials:
+
+  aluminium:
+    label: "Aluminium primaire"
+    category: metal
+    unit: t
+    market_index: aluminium
+    emission_factor_kgco2e_per_kg: 16.5
+    recycled_emission_factor_kgco2e_per_kg: 0.6
+    recycled_content_share: 0.22
+    recycled_route_available: true
+    cbam_covered: true
+    cbam_cn_codes: ["7601", "7604", "7606"]
+    origins:
+      - country: "CN"
+        share: 0.34
+        carbon_price_eur_per_t: 8.0
+      - country: "NO"
+        share: 0.21
+        carbon_price_eur_per_t: 75.0
+      - country: "FR"
+        share: 0.25
+        carbon_price_eur_per_t: 75.0
+      - country: "AE"
+        share: 0.20
+        carbon_price_eur_per_t: 0.0
+
+  stainless_steel:
+    label: "Acier inoxydable 304"
+    category: metal
+    unit: t
+    market_index: stainless_steel
+    emission_factor_kgco2e_per_kg: 6.15
+    recycled_emission_factor_kgco2e_per_kg: 1.9
+    recycled_content_share: 0.60
+    recycled_route_available: true
+    cbam_covered: true
+    cbam_cn_codes: ["7219", "7220"]
+    origins:
+      - country: "CN"
+        share: 0.40
+        carbon_price_eur_per_t: 8.0
+      - country: "IT"
+        share: 0.35
+        carbon_price_eur_per_t: 75.0
+      - country: "ID"
+        share: 0.25
+        carbon_price_eur_per_t: 0.0
+
+  cold_rolled_steel:
+    label: "Acier lamine a froid"
+    category: metal
+    unit: t
+    market_index: cold_rolled_steel
+    emission_factor_kgco2e_per_kg: 2.45
+    recycled_emission_factor_kgco2e_per_kg: 0.70
+    recycled_content_share: 0.31
+    recycled_route_available: true
+    cbam_covered: true
+    cbam_cn_codes: ["7209", "7210"]
+    origins:
+      - country: "DE"
+        share: 0.45
+        carbon_price_eur_per_t: 75.0
+      - country: "TR"
+        share: 0.30
+        carbon_price_eur_per_t: 0.0
+      - country: "IN"
+        share: 0.25
+        carbon_price_eur_per_t: 1.5
+
+  copper:
+    label: "Cuivre cathode"
+    category: metal
+    unit: t
+    market_index: copper
+    emission_factor_kgco2e_per_kg: 4.0
+    recycled_emission_factor_kgco2e_per_kg: 0.9
+    recycled_content_share: 0.17
+    recycled_route_available: true
+    cbam_covered: false
+    cbam_cn_codes: []
+    origins:
+      - country: "CL"
+        share: 0.48
+        carbon_price_eur_per_t: 4.0
+      - country: "PL"
+        share: 0.30
+        carbon_price_eur_per_t: 75.0
+      - country: "PE"
+        share: 0.22
+        carbon_price_eur_per_t: 0.0
+
+  nickel:
+    label: "Nickel classe 1"
+    category: metal
+    unit: t
+    market_index: nickel
+    emission_factor_kgco2e_per_kg: 13.0
+    recycled_emission_factor_kgco2e_per_kg: 2.1
+    recycled_content_share: 0.08
+    recycled_route_available: true
+    cbam_covered: false
+    cbam_cn_codes: []
+    origins:
+      - country: "ID"
+        share: 0.55
+        carbon_price_eur_per_t: 0.0
+      - country: "CA"
+        share: 0.25
+        carbon_price_eur_per_t: 48.0
+      - country: "RU"
+        share: 0.20
+        carbon_price_eur_per_t: 0.0
+
+  zinc:
+    label: "Zinc SHG"
+    category: metal
+    unit: t
+    market_index: zinc
+    emission_factor_kgco2e_per_kg: 3.5
+    recycled_emission_factor_kgco2e_per_kg: 0.8
+    recycled_content_share: 0.28
+    recycled_route_available: true
+    cbam_covered: false
+    cbam_cn_codes: []
+    origins:
+      - country: "ES"
+        share: 0.40
+        carbon_price_eur_per_t: 75.0
+      - country: "KR"
+        share: 0.35
+        carbon_price_eur_per_t: 9.0
+      - country: "PE"
+        share: 0.25
+        carbon_price_eur_per_t: 0.0
+
+  polypropylene:
+    label: "Polypropylene (PP)"
+    category: polymer
+    unit: t
+    market_index: polypropylene
+    emission_factor_kgco2e_per_kg: 1.95
+    recycled_emission_factor_kgco2e_per_kg: 0.75
+    recycled_content_share: 0.12
+    recycled_route_available: true
+    cbam_covered: false
+    cbam_cn_codes: []
+    origins:
+      - country: "DE"
+        share: 0.42
+        carbon_price_eur_per_t: 75.0
+      - country: "SA"
+        share: 0.33
+        carbon_price_eur_per_t: 0.0
+      - country: "KR"
+        share: 0.25
+        carbon_price_eur_per_t: 9.0
+
+  abs:
+    label: "ABS"
+    category: polymer
+    unit: t
+    market_index: abs
+    emission_factor_kgco2e_per_kg: 3.30
+    recycled_emission_factor_kgco2e_per_kg: 1.25
+    recycled_content_share: 0.07
+    recycled_route_available: true
+    cbam_covered: false
+    cbam_cn_codes: []
+    origins:
+      - country: "KR"
+        share: 0.46
+        carbon_price_eur_per_t: 9.0
+      - country: "DE"
+        share: 0.29
+        carbon_price_eur_per_t: 75.0
+      - country: "TW"
+        share: 0.25
+        carbon_price_eur_per_t: 0.0
+
+  glass:
+    label: "Verre technique"
+    category: mineral
+    unit: t
+    market_index: glass
+    emission_factor_kgco2e_per_kg: 1.20
+    recycled_emission_factor_kgco2e_per_kg: 0.55
+    recycled_content_share: 0.35
+    recycled_route_available: true
+    cbam_covered: false
+    cbam_cn_codes: []
+    origins:
+      - country: "FR"
+        share: 0.55
+        carbon_price_eur_per_t: 75.0
+      - country: "TR"
+        share: 0.45
+        carbon_price_eur_per_t: 0.0
+
+  electricity:
+    label: "Electricite industrielle (UE)"
+    category: energy
+    unit: MWh
+    market_index: electricity
+    emission_factor_kgco2e_per_kg: 0.233   # kgCO2e par kWh -> t/MWh equivalent numerique
+    recycled_emission_factor_kgco2e_per_kg: 0.0
+    recycled_content_share: 0.0
+    # Pas de voie << recycle >> pour un flux d'energie : un objectif
+    # d'incorporation n'a pas de sens ici, et l'inclure dans l'analyse
+    # d'ecart produirait un gain carbone fictif.
+    recycled_route_available: false
+    cbam_covered: true
+    cbam_cn_codes: ["2716"]
+    origins:
+      - country: "FR"
+        share: 0.70
+        carbon_price_eur_per_t: 75.0
+      - country: "DE"
+        share: 0.30
+        carbon_price_eur_per_t: 75.0
+
+# Voies d'approvisionnement alternatives pour l'aluminium (benchmark bas carbone)
+aluminium_routes:
+  - id: primary_global
+    label: "Primaire, mix mondial"
+    emission_factor_kgco2e_per_kg: 16.5
+    premium_eur_per_t: 0.0
+    availability: "Large"
+  - id: primary_hydro
+    label: "Primaire hydroelectrique (Scandinavie / Canada)"
+    emission_factor_kgco2e_per_kg: 4.0
+    premium_eur_per_t: 230.0
+    availability: "Contrainte, contrats pluriannuels"
+  - id: primary_inert_anode
+    label: "Primaire anode inerte (pre-industriel)"
+    emission_factor_kgco2e_per_kg: 2.5
+    premium_eur_per_t: 520.0
+    availability: "Tres limitee"
+  - id: recycled_post_consumer
+    label: "Recycle post-consommation"
+    emission_factor_kgco2e_per_kg: 0.6
+    premium_eur_per_t: -120.0
+    availability: "Limitee par la qualite d'alliage"

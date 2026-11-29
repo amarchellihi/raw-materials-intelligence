@@ -1,0 +1,97 @@
+# ---------------------------------------------------------------------------
+# Portefeuille d'achats : volumes, hypotheses budgetaires, affectation par
+# famille de produits. Valeurs ILLUSTRATIVES a l'echelle d'un industriel du
+# petit equipement domestique (cf. docs/DATA.md) - a remplacer par les donnees
+# reelles de l'ERP sans modifier le code.
+# ---------------------------------------------------------------------------
+
+meta:
+  fiscal_year: 2026
+  currency: EUR
+
+# Familles de produits (clefs utilisees dans les affectations ci-dessous)
+product_families:
+  cookware: "Articles culinaires"
+  kitchen_appliances: "Petit electromenager cuisine"
+  beverage: "Preparation des boissons"
+  home_care: "Entretien de la maison"
+
+# Par matiere :
+#   annual_volume      : volume annuel retenu AU BUDGET (unite du referentiel)
+#   volume_outlook     : volume annuel attendu a date (revision S&OP). L'ecart
+#                        avec annual_volume alimente les effets volume et mix
+#                        de la decomposition d'ecart.
+#   budget_price       : prix unitaire retenu au budget de l'exercice
+#   hedge_ratio        : part du volume couverte (prix deja fige)
+#   allocation         : repartition du volume par famille de produits
+positions:
+
+  aluminium:
+    annual_volume: 85000
+    volume_outlook: 89500
+    budget_price: 2450.0
+    hedge_ratio: 0.45
+    allocation: { cookware: 0.62, kitchen_appliances: 0.24, beverage: 0.10, home_care: 0.04 }
+
+  stainless_steel:
+    annual_volume: 62000
+    volume_outlook: 64800
+    budget_price: 2850.0
+    hedge_ratio: 0.30
+    allocation: { cookware: 0.55, kitchen_appliances: 0.28, beverage: 0.14, home_care: 0.03 }
+
+  cold_rolled_steel:
+    annual_volume: 95000
+    volume_outlook: 91200
+    budget_price: 790.0
+    hedge_ratio: 0.35
+    allocation: { cookware: 0.30, kitchen_appliances: 0.40, beverage: 0.12, home_care: 0.18 }
+
+  copper:
+    annual_volume: 14000
+    volume_outlook: 13400
+    budget_price: 8300.0
+    hedge_ratio: 0.55
+    allocation: { cookware: 0.05, kitchen_appliances: 0.47, beverage: 0.21, home_care: 0.27 }
+
+  nickel:
+    annual_volume: 2500
+    volume_outlook: 2680
+    budget_price: 16800.0
+    hedge_ratio: 0.20
+    allocation: { cookware: 0.58, kitchen_appliances: 0.26, beverage: 0.12, home_care: 0.04 }
+
+  zinc:
+    annual_volume: 6000
+    volume_outlook: 5650
+    budget_price: 2600.0
+    hedge_ratio: 0.25
+    allocation: { cookware: 0.12, kitchen_appliances: 0.44, beverage: 0.18, home_care: 0.26 }
+
+  polypropylene:
+    annual_volume: 48000
+    volume_outlook: 46100
+    budget_price: 1320.0
+    hedge_ratio: 0.15
+    allocation: { cookware: 0.14, kitchen_appliances: 0.42, beverage: 0.16, home_care: 0.28 }
+
+  abs:
+    annual_volume: 22000
+    volume_outlook: 23400
+    budget_price: 1950.0
+    hedge_ratio: 0.10
+    allocation: { cookware: 0.06, kitchen_appliances: 0.46, beverage: 0.30, home_care: 0.18 }
+
+  glass:
+    annual_volume: 12000
+    volume_outlook: 12900
+    budget_price: 980.0
+    hedge_ratio: 0.20
+    allocation: { cookware: 0.21, kitchen_appliances: 0.18, beverage: 0.56, home_care: 0.05 }
+
+  electricity:
+    annual_volume: 900000
+    volume_outlook: 915000
+    budget_price: 92.0
+    hedge_ratio: 0.70
+    allocation: { cookware: 0.34, kitchen_appliances: 0.33, beverage: 0.18, home_care: 0.15 }
