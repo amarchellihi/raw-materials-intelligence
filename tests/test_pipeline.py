@@ -86,10 +86,25 @@ def test_price_forecasting_does_not_claim_implausible_skill(pipeline):
     assert result.diagnostics["price_skill_vs_random_walk"] < 0.5
 
 
-def test_volatility_forecasting_beats_the_naive_model(pipeline):
-    """L'inverse pour la volatilite : c'est la grandeur previsible."""
+def test_volatility_skill_is_reported_and_finite(pipeline):
+    """Le skill de volatilite doit etre calcule et remonte, pas teste au seuil.
+
+    Ce test ne verifie PAS que l'EWMA bat le modele naif, volontairement. Le
+    pipeline tourne ici en mode rapide, avec six origines de backtest au lieu
+    de vingt-quatre : la metrique est alors tres bruitee - mesuree entre
+    +0,007 et +0,12 selon la version de l'environnement, pour une valeur de
+    +0,117 sur le backtest complet. Une assertion `> 0` sur une telle
+    grandeur passe le plus souvent et echoue au hasard, ce qui est le pire
+    des deux mondes : elle ne protege rien et elle discredite la suite.
+
+    L'affirmation de fond - l'EWMA bat le modele naif - est testee dans
+    `test_analytics.py::test_ewma_beats_naive_on_volatility`, avec assez
+    d'origines pour que le seuil ait un sens.
+    """
     _, result, _ = pipeline
-    assert result.diagnostics["volatility_skill_ewma_vs_naive"] > 0.0
+    skill = result.diagnostics["volatility_skill_ewma_vs_naive"]
+    assert skill == skill, "skill non calcule (NaN)"
+    assert -1.0 < skill < 0.8, f"valeur invraisemblable : {skill}"
 
 
 def test_correlation_increases_portfolio_risk(pipeline):

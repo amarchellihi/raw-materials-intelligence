@@ -23,6 +23,10 @@ dependencies = [
     "pyarrow>=14.0",
     "PyYAML>=6.0",
     "Jinja2>=3.1",
+    # Requis par pandas pour lire un classeur Excel : la source fichier
+    # (TabularSource) et le Pink Sheet de la Banque mondiale en dependent.
+    # C'est donc une dependance d'execution, pas de test.
+    "openpyxl>=3.1",
 ]
 
 [project.optional-dependencies]
