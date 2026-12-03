@@ -202,24 +202,53 @@ modification de configuration, pas de code.
 
 ---
 
-## 7. Ce qui est réel dans ce dépôt
+## 7. Ce qui est réel, et ce qui est circulaire
 
-Pour être clair sur la part qui ne dépend pas des données :
+Distinction essentielle, et il faut la faire honnêtement.
 
-- **les méthodes** : décomposition d'écart exacte et réconciliée, validation
-  walk-forward avec sélection hors échantillon, segmentation PELT à noyau,
-  Monte Carlo corrélé, modèle de coût CBAM avec exemptions et déductions,
-  coût d'abattement ;
-- **les résultats méthodologiques** : l'absence de prévisibilité du niveau de
-  prix, la prévisibilité partielle de la volatilité, la supériorité de l'EWMA
-  sur le gradient boosting à cette taille d'échantillon, l'ampleur de l'effet
-  de corrélation sur le risque du panier. Ces conclusions sont des propriétés
-  de la méthode et de la structure des données, pas de la graine ;
-- **le garde-fou de rédaction** : la vérification numérique fonctionne sur
-  n'importe quel jeu de faits.
+### Intégré dans le générateur — donc pas une découverte
 
-Les **montants en euros**, eux, sont illustratifs. Ils servent à rendre les
-sorties lisibles par un acheteur, pas à décrire une situation.
+| Conclusion | Pourquoi elle est circulaire |
+|---|---|
+| Le niveau de prix n'est pas prévisible | Le générateur produit une marche aléatoire en log-prix par construction |
+| La volatilité est partiellement prévisible | J'ai explicitement intégré du clustering de volatilité |
+| La corrélation élargit le risque de 70 % | L'ampleur dépend entièrement de la matrice calibrée |
+
+Ces propriétés sont calibrées sur ce que la littérature décrit des marchés
+réels. Mais le dépôt les **suppose**, il ne les démontre pas. Les présenter
+comme des résultats serait malhonnête.
+
+### De vrais résultats, indépendants des données
+
+- **Le pipeline détecte le signal quand il existe.** Un contrôle négatif seul
+  ne prouve rien — un outil aveugle le passerait. Le contrôle positif
+  (`tests/test_validation_controls.py`) injecte des rendements AR(1) à
+  phi = 0,7 : à horizon un mois, SARIMAX ressort à +0,29.
+- **Le skill atteignable décroît fortement avec l'horizon.** À phi = 0,7, il
+  passe de ~0,13 à un mois à ~0,05 à six mois. Conséquence directe :
+  l'absence de skill à six mois est **en partie un effet d'horizon**, pas
+  seulement une propriété des données.
+- **L'échec du gradient boosting est structurel.** Il reste négatif même sur
+  un signal linéaire simple que SARIMAX trouve. C'est du surapprentissage à
+  cette taille d'échantillon, pas une particularité du jeu de données.
+- **La réconciliation exacte de la décomposition** est de l'arithmétique,
+  vérifiée à la précision machine.
+- **Que la corrélation augmente le risque du panier** est un théorème ; seule
+  son ampleur dépend du calibrage.
+- **Le garde-fou de vérification numérique** fonctionne sur n'importe quel jeu
+  de faits.
+
+### Sans valeur
+
+Les **montants en euros**. Ils rendent les sorties lisibles par un acheteur,
+ils ne décrivent aucune entreprise.
+
+### Ce qui lèverait la circularité
+
+Exécuter le pipeline sur les données publiques de la Banque mondiale. C'est
+le seul test qui transformerait « méthode validée sur données synthétiques »
+en « méthode validée sur données réelles » — et il ne demande que trois lignes
+de configuration (cf. section 8).
 
 ---
 

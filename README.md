@@ -46,6 +46,35 @@ gradient boosting** (+0,117 contre −0,004). Avec 130 observations mensuelles
 et une vingtaine de variables, le modèle appris surapprend. Le modèle simple
 est le bon choix ici, et le mesurer valait mieux que le supposer.
 
+### Ce que ce résultat est, et ce qu'il n'est pas
+
+Précision indispensable : **les données sont synthétiques, et le générateur
+produit une marche aléatoire en log-prix par construction.** « Aucun modèle ne
+bat la marche aléatoire » n'est donc pas une découverte sur les marchés réels
+— c'est un **contrôle négatif**, qui vérifie que le pipeline ne fabrique pas
+de signal là où il n'y en a pas. Le calibrage s'appuie sur une propriété connue
+des marchés de matières premières, mais le dépôt la suppose, il ne la démontre
+pas.
+
+Un contrôle négatif seul ne vaut rien : un outil aveugle le passerait aussi.
+Le dépôt embarque donc un **contrôle positif**
+([`tests/test_validation_controls.py`](tests/test_validation_controls.py)) qui
+injecte un signal réellement prévisible et vérifie que les modèles le
+trouvent. Sur des rendements AR(1) à phi = 0,7 et horizon un mois, SARIMAX
+ressort à **+0,29**. Le pipeline voit donc le signal quand il existe.
+
+Ce contrôle a produit une conclusion que je n'avais pas anticipée : à horizon
+six mois, même avec phi = 0,7, le skill maximal atteignable tombe autour de
+0,05, parce que le bruit accumulé noie le signal. **L'absence de skill à six
+mois est donc en partie un effet d'horizon**, pas seulement une propriété des
+données. Et l'échec du gradient boosting se révèle **structurel** : il reste
+négatif même sur ce signal linéaire simple que SARIMAX trouve.
+
+Le détail de ce qui est circulaire et de ce qui ne l'est pas est dans
+[`docs/DATA.md`](docs/DATA.md). Le seul test qui lèverait la circularité est
+d'exécuter le pipeline sur les données publiques de la Banque mondiale :
+l'adaptateur est écrit, son parsing testé, il ne demande qu'un accès réseau.
+
 ---
 
 ## Ce que le système produit
@@ -170,7 +199,7 @@ indétectable dans un texte parfaitement crédible.
 ## Qualité
 
 ```
-139 tests · 85 % de couverture · ruff sans avertissement
+146 tests · 85 % de couverture · ruff sans avertissement
 ```
 
 La moitié des tests portent sur la **causalité** : ils vérifient qu'aucune
@@ -178,6 +207,11 @@ grandeur disponible à la date `t` ne change quand on ajoute des données
 postérieures à `t`. C'est le risque principal de ce type de projet — une
 variable ou une étiquette qui fuite du futur produit des scores excellents et
 un système inutile, sans aucun message d'erreur.
+
+S'y ajoutent les **contrôles négatif et positif** décrits plus haut, qui
+vérifient que le pipeline ne trouve rien dans du bruit blanc et trouve bien un
+signal planté. Sans eux, le résultat négatif du projet serait indistinguable
+d'un outil aveugle.
 
 Les autres tests notables sont des **régressions sur des bugs réellement
 rencontrés** pendant le développement, documentés dans

@@ -243,17 +243,54 @@ générateur reproductible, aucun appel réseau. Le mode LLM est une option.
 
 ### Vos données sont synthétiques. Qu'est-ce que ça vaut ?
 
-C'est la bonne objection, et la réponse est : ça dépend de ce qu'on regarde.
+C'est la bonne objection, et il faut être précis parce qu'une partie du
+résultat principal est circulaire.
 
-Ce qui ne vaut rien, ce sont les **montants en euros**. Ils rendent les
-sorties lisibles, ils ne décrivent aucune entreprise.
+**Ce qui est intégré dans le générateur, donc pas une découverte.** Le
+générateur produit des log-rendements quasi blancs — facteurs en différences
+premières, bruit iid, sauts poissonniens — donc une marche aléatoire en
+log-prix **par construction**. « Aucun modèle ne bat la marche aléatoire »
+n'est donc pas un résultat sur les marchés réels : c'est la vérification que
+le pipeline ne fabrique pas de signal là où je n'en ai pas mis. Même chose
+pour la prévisibilité de la volatilité, que j'ai explicitement intégrée, et
+pour les 70 % d'élargissement du risque, dont l'ampleur dépend entièrement de
+la matrice de corrélation que j'ai calibrée.
 
-Ce qui vaut quelque chose, ce sont les **méthodes** et les **conclusions
-méthodologiques**. Que le niveau de prix ne soit pas prévisible et que la
-volatilité le soit partiellement, que l'EWMA batte le gradient boosting à
-cette taille d'échantillon, que la corrélation élargisse le risque du panier
-de 70 % : ce sont des propriétés de la méthode et de la structure statistique
-des données, pas de la graine aléatoire.
+Le choix de calibration s'appuie sur une propriété connue des marchés de
+matières premières, documentée dans la littérature. Mais le projet la
+**suppose**, il ne la démontre pas.
+
+**Ce qui est un vrai résultat.** Un contrôle négatif seul ne prouve rien : un
+pipeline aveugle le passerait aussi. J'ai donc ajouté un contrôle positif qui
+injecte un signal réellement prévisible et vérifie que les modèles le
+trouvent (`tests/test_validation_controls.py`). Sur des rendements AR(1) à
+phi = 0,7 et horizon un mois, SARIMAX ressort à **+0,29**. Le pipeline voit
+donc le signal quand il existe.
+
+Ce contrôle a aussi produit une conclusion que je n'avais pas anticipée : à
+horizon six mois, même avec phi = 0,7, le skill maximal atteignable tombe
+autour de 0,05, parce que le bruit accumulé noie le signal. **L'absence de
+skill à six mois est donc en partie un effet d'horizon, pas seulement une
+propriété des données.** Un skill nul à six mois est compatible avec une
+vraie prévisibilité à un mois.
+
+Autres résultats qui ne dépendent pas des données : l'échec du gradient
+boosting est **structurel** — il reste négatif même sur un signal linéaire
+simple que SARIMAX trouve, c'est du surapprentissage à cette taille
+d'échantillon ; la réconciliation exacte de la décomposition est de
+l'arithmétique vérifiée ; le fait que la corrélation **augmente** le risque du
+panier est un théorème, seule son ampleur dépend du calibrage ; et le
+garde-fou de vérification numérique fonctionne sur n'importe quel jeu de
+faits.
+
+**Ce qui ne vaut rien** : les montants en euros. Ils rendent les sorties
+lisibles, ils ne décrivent aucune entreprise.
+
+**Le vrai test reste à faire** : exécuter le pipeline sur les données
+publiques de la Banque mondiale. L'adaptateur est écrit et son parsing est
+testé, il demande juste un accès réseau. C'est le premier chantier de la
+suite, et c'est lui qui transformerait une méthode validée sur données
+synthétiques en méthode validée sur données réelles.
 
 La raison du choix est simple : les indices de prix de matières premières sont
 sous licence commerciale et ne peuvent pas être redistribués. Les trois
